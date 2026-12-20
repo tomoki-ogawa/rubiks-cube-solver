@@ -30,13 +30,12 @@
   <section class="card">
     <h2>2. 解く</h2>
     <div class="row">
-      <label class="sel">探索時間
+      <label class="sel">最短探索の上限
         <select id="timeLimit">
-          <option value="5000">5秒</option>
-          <option value="15000">15秒</option>
-          <option value="30000" selected>30秒</option>
-          <option value="60000">60秒</option>
-          <option value="120000">2分</option>
+          <option value="3000">3秒（手早く）</option>
+          <option value="10000" selected>10秒（標準）</option>
+          <option value="30000">30秒（じっくり）</option>
+          <option value="90000">90秒（最大）</option>
         </select>
       </label>
       <button id="btnSolve" class="btn primary">解法を計算</button>

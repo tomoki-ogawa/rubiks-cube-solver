@@ -17,6 +17,7 @@ function solveLoop(facelets, timeLimitMs) {
       best = sol;
       const len = sol === '' ? 0 : sol.split(' ').length;
       self.postMessage({ cmd: 'progress', solution: sol, length: len, elapsed: Date.now() - t0 });
+      if (len <= 17) { finished = true; break; }   // 17手以下はほぼ最短なので打ち切り
       if (len === 0) { finished = true; break; }
       maxDepth = len - 1;
     }

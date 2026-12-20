@@ -106,20 +106,21 @@ function solve() {
   $('resLen').textContent = '計算中…'; $('resNote').textContent = '';
   $('moves').innerHTML = '';
   const t0 = performance.now();
+  const left = () => Math.max(0, Math.ceil((limit - (performance.now() - t0)) / 1000));
   const tick = setInterval(() => {
-    if (!best) $('resNote').textContent = `${((performance.now() - t0) / 1000).toFixed(0)}秒…`;
+    $('resNote').textContent = (best ? '解が出ています。さらに短い解を探索中… ' : '計算中… ') + `残り約${left()}秒（途中で止めてもOK）`;
   }, 500);
   const finish = () => { clearInterval(tick); $('btnSolve').disabled = false; $('btnStop').hidden = true; };
   w.onmessage = (ev) => {
     const m = ev.data;
     if (m.cmd === 'progress') {
-      best = m.solution; showSolution(best, `探索中… ${(m.elapsed / 1000).toFixed(1)}秒`);
+      best = m.solution; showSolution(best, `さらに短い解を探索中… 残り約${left()}秒（途中で止めてもOK）`);
     } else if (m.cmd === 'done') {
       finish();
       if (m.solution === null) { $('resLen').textContent = '解が見つかりませんでした'; return; }
       showSolution(m.solution, m.finished
-        ? `探索完了（これより短い解は見つかりませんでした）・${(m.elapsed / 1000).toFixed(1)}秒`
-        : `時間切れ（これまでで最短の解）・${(m.elapsed / 1000).toFixed(0)}秒。探索時間を延ばすと更に短くなる可能性があります`);
+        ? `探索完了（十分短い解です）・${(m.elapsed / 1000).toFixed(1)}秒`
+        : `探索を終了（この時間内で最短の解）。上限を延ばすと更に短くなる可能性があります`);
     } else if (m.cmd === 'error') {
       finish(); $('resLen').textContent = 'エラー: ' + m.message;
     }
