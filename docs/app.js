@@ -78,8 +78,17 @@ function validate(st) {
 
 function setStatus(msg, cls) { const s = $('status'); s.textContent = msg; s.className = 'status ' + (cls || ''); }
 
-function update() {
+let inCube = null, backSide = false;
+function refreshInput() {
   renderNet($('net'), state, { editable: true });
+  if (!inCube) {
+    inCube = new Cube3D($('inputCube'), Object.fromEntries(FACES.map((f) => [f, COLORS[f].css])));
+    inCube.onTap = (i) => { if (i % 9 !== 4) { state[i] = brush; update(); } };
+  }
+  inCube.setFacelets(state.join(''));
+}
+function update() {
+  refreshInput();
   const v = validate(state);
   if (v.ok) setStatus(isSolved(state) ? '✔ すでに揃っています' : '✔ 有効な盤面です。「解法を計算」を押してください。', 'ok');
   else setStatus('⚠ ' + v.msg, 'err');
@@ -314,7 +323,7 @@ function initPhoto() {
     const next = FACES.find((f) => !photo.samples[f]);
     if (next) photo.face = next;
     renderTabs();
-    renderNet($('net'), state, { editable: true });
+    refreshInput();
   };
   drawPhoto();
 }
@@ -343,4 +352,10 @@ $('btnNext').onclick = () => { stopPlay(); go(1); };
 $('btnLast').onclick = () => jump(moves.length);
 $('btnPlay').onclick = play;
 $('btnView').onclick = () => cube3d && cube3d.resetView();
+function setTab(is3d) {
+  $('input3d').hidden = !is3d; $('net').hidden = is3d;
+  $('tab3d').classList.toggle('on', is3d); $('tabNet').classList.toggle('on', !is3d);
+}
+$('tab3d').onclick = () => setTab(true); $('tabNet').onclick = () => setTab(false);
+$('inView').onclick = () => { backSide = !backSide; inCube.setView(backSide ? 26 : -26, backSide ? 142 : -38); };
 renderPalette(); initPhoto(); update();

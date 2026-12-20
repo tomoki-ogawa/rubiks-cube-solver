@@ -66,3 +66,9 @@ canvas{max-width:100%;height:auto;touch-action:none}
 .c3-st{flex:1;margin:3px;border-radius:7px;display:flex;align-items:center;justify-content:center;font:700 15px system-ui;color:rgba(0,0,0,.55)}
 .c3-st.inner{display:none}
 .stepInfo{color:var(--mut)}
+
+.tabs{display:flex;gap:6px;justify-content:center;margin-bottom:6px}
+.tabBtn{flex:1;max-width:180px;padding:8px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mut);font:inherit;cursor:pointer}
+.tabBtn.on{background:#2a2f3d;color:#fff;border-color:var(--acc)}
+.net[hidden]{display:none}
+#inputCube .c3-st{cursor:pointer}

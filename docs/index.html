@@ -18,7 +18,15 @@
     <h2>1. 盤面を入力</h2>
     <p class="hint">下の色を選んでマスをタップして塗ります。中心の色は固定です（上=白・前=緑 の標準配色）。写真から読み取ることもできます。</p>
     <div id="palette" class="palette" role="radiogroup" aria-label="色パレット"></div>
-    <div id="net" class="net" aria-label="展開図"></div>
+    <div class="tabs" role="tablist">
+      <button id="tab3d" class="tabBtn on">3Dで入力</button><button id="tabNet" class="tabBtn">展開図で入力</button>
+    </div>
+    <div id="input3d">
+      <div id="inputCube" class="cube3d" aria-label="3D盤面入力"></div>
+      <div class="row center"><button id="inView" class="btn ghost sm">表/裏を切り替え</button></div>
+      <p class="hint center">ドラッグで回転 ／ マスをタップで塗る（中心の色は固定）</p>
+    </div>
+    <div id="net" class="net" aria-label="展開図" hidden></div>
     <div class="row">
       <button id="btnPhoto" class="btn">📷 写真から入力</button>
       <button id="btnScramble" class="btn ghost">ランダム盤面</button>

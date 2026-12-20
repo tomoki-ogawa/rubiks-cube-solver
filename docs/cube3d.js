@@ -95,6 +95,7 @@
       this.applyView();
     }
     applyView() { this.world.style.transform = `rotateX(${this.rx}deg) rotateY(${this.ry}deg)`; }
+    setView(rx, ry) { this.rx = rx; this.ry = ry; this.applyView(); }
     resetView() { this.rx = -26; this.ry = -38; this.applyView(); }
     bindDrag() {
       let d = null;
@@ -103,6 +104,16 @@
         if (!d) return;
         this.ry += (e.clientX - d[0]) * 0.6; this.rx = Math.max(-90, Math.min(90, this.rx - (e.clientY - d[1]) * 0.6));
         d = [e.clientX, e.clientY]; this.applyView();
+      });
+      let start = null;
+      this.scene.addEventListener('pointerdown', (e) => { start = [e.clientX, e.clientY]; });
+      this.scene.addEventListener('pointerup', (e) => {
+        if (!start || !this.onTap) return;
+        if (Math.hypot(e.clientX - start[0], e.clientY - start[1]) < 6) {
+          const el = document.elementFromPoint(e.clientX, e.clientY), st = el && el.closest && el.closest('.c3-st');
+          if (st && st.dataset.idx !== undefined) this.onTap(+st.dataset.idx);
+        }
+        start = null;
       });
       const up = () => { d = null; };
       this.scene.addEventListener('pointerup', up); this.scene.addEventListener('pointercancel', up);
@@ -118,6 +129,10 @@
         }
       });
       // 中心キューブに面の名前を表示
+      for (let i = 0; i < 54; i++) {
+        const { p, n } = stickerOf(i);
+        this.model.cubieAt(p).faces[n.join(',')].dataset.idx = i;
+      }
       FACES.forEach((f) => {
         const n = NORMAL[f], c = this.model.cubieAt(n);
         const st = c.faces[n.join(',')]; st.textContent = JP[f];
