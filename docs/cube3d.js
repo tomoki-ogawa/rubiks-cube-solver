@@ -105,12 +105,13 @@
         this.ry += (e.clientX - d[0]) * 0.6; this.rx = Math.max(-90, Math.min(90, this.rx - (e.clientY - d[1]) * 0.6));
         d = [e.clientX, e.clientY]; this.applyView();
       });
-      let start = null;
-      this.scene.addEventListener('pointerdown', (e) => { start = [e.clientX, e.clientY]; });
+      let start = null, startTarget = null;
+      this.scene.addEventListener('pointerdown', (e) => { start = [e.clientX, e.clientY]; startTarget = e.target; });
       this.scene.addEventListener('pointerup', (e) => {
         if (!start || !this.onTap) return;
         if (Math.hypot(e.clientX - start[0], e.clientY - start[1]) < 6) {
-          const el = document.elementFromPoint(e.clientX, e.clientY), st = el && el.closest && el.closest('.c3-st');
+          let st = startTarget && startTarget.closest && startTarget.closest('.c3-st');
+          if (!st || st.dataset.idx === undefined) st = (document.elementsFromPoint(e.clientX, e.clientY).find((n) => n.classList && n.classList.contains('c3-st') && n.dataset.idx !== undefined)) || null;
           if (st && st.dataset.idx !== undefined) this.onTap(+st.dataset.idx);
         }
         start = null;

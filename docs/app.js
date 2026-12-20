@@ -33,12 +33,29 @@ function renderNet(el, st, opts = {}) {
       b.className = 'st' + (k === 4 ? ' center' : '') + (opts.bad && opts.bad.has(i) ? ' bad' : '');
       b.style.background = COLORS[st[i]].css;
       b.setAttribute('aria-label', `${FACE_NAME[f]}面 ${k + 1}`);
-      if (opts.editable && k !== 4) b.onclick = () => { state[i] = brush; update(); };
+      if (opts.editable) b.onclick = () => paint(i);
       face.appendChild(b);
     }
     el.appendChild(face);
   }
 }
+
+// 色を塗る。中心は6面で常に別色にするため、同じ色の別の中心があれば色を入れ替える
+function paint(i) {
+  if (i % 9 === 4) {
+    const j = [4, 13, 22, 31, 40, 49].find((c) => c !== i && state[c] === brush);
+    if (j !== undefined) state[j] = state[i];
+  }
+  state[i] = brush;
+  update();
+}
+// 画面上の色 → ソルバー用の面記号(その色を中心に持つ面)
+function toFaceString(st) {
+  const map = {};
+  FACES.forEach((f, fi) => { map[st[fi * 9 + 4]] = f; });
+  return st.map((c) => map[c]).join('');
+}
+function faceColors(st) { return Object.fromEntries(FACES.map((f, fi) => [f, COLORS[st[fi * 9 + 4]].css])); }
 
 function renderPalette() {
   const p = $('palette');
@@ -61,7 +78,7 @@ function validate(st) {
   if (wrong.length) {
     return { ok: false, msg: '各色はちょうど9マスずつ必要です: ' + wrong.map((f) => `${FACE_NAME[f]}色=${counts[f]}個`).join(' / ') };
   }
-  const s = st.join('');
+  const s = toFaceString(st);
   let cube;
   try { cube = Cube.fromString(s); } catch (e) { return { ok: false, msg: '盤面を解釈できません' }; }
   const isPerm = (a, n) => new Set(a).size === n;
@@ -83,7 +100,7 @@ function refreshInput() {
   renderNet($('net'), state, { editable: true });
   if (!inCube) {
     inCube = new Cube3D($('inputCube'), Object.fromEntries(FACES.map((f) => [f, COLORS[f].css])));
-    inCube.onTap = (i) => { if (i % 9 !== 4) { state[i] = brush; update(); } };
+    inCube.onTap = (i) => paint(i);
   }
   inCube.setFacelets(state.join(''));
 }
@@ -95,7 +112,7 @@ function update() {
   $('btnSolve').disabled = !v.ok || isSolved(state);
   clearResult();
 }
-const isSolved = (st) => st.join('') === solvedState().join('');
+const isSolved = (st) => toFaceString(st) === solvedState().join('');
 
 // ---------- ソルバー(Web Worker) ----------
 let worker = null, best = null;
@@ -135,7 +152,7 @@ function solve() {
     }
   };
   w.onerror = (e) => { finish(); $('resLen').textContent = 'エラー: ' + e.message; };
-  w.postMessage({ cmd: 'solve', facelets: state.join(''), timeLimit: limit });
+  w.postMessage({ cmd: 'solve', facelets: toFaceString(state), timeLimit: limit });
 }
 function stopSolve() {
   if (worker) { worker.terminate(); worker = null; }
@@ -157,8 +174,9 @@ function showSolution(sol, note) {
   moves = sol ? sol.split(' ') : [];
   stopPlay();
   step = 0;
-  stepStates = [state.join('')];
-  const c = Cube.fromString(state.join(''));
+  const fs = toFaceString(state);
+  stepStates = [fs];
+  const c = Cube.fromString(fs);
   for (const m of moves) { c.move(m); stepStates.push(c.asString()); }
   $('resLen').textContent = moves.length ? `${moves.length} 手` : '手数 0（揃っています）';
   $('resNote').textContent = note || '';
@@ -168,7 +186,8 @@ function showSolution(sol, note) {
     b.onclick = () => jump(i + 1);
     box.appendChild(b);
   });
-  if (!cube3d) cube3d = new Cube3D($('cube3d'), Object.fromEntries(FACES.map((f) => [f, COLORS[f].css])));
+  if (!cube3d) cube3d = new Cube3D($('cube3d'), faceColors(state));
+  cube3d.colors = faceColors(state);
   cube3d.cancel(); busy = false;
   cube3d.setFacelets(stepStates[0]);
   updateInfo();
@@ -270,18 +289,26 @@ function sampleGrid() {
   return out;
 }
 function classifyAll() {
-  // 基準色: 読み取り済みの面は中心の色、未読み取りは既定値
-  const ref = {};
-  for (const f of FACES) ref[f] = photo.samples[f] ? photo.samples[f][4] : COLORS[f].lab;
+  // 基準色: 読み取り済みの面は中心の実測色（色名は既定色への最近傍で決定）、未読み取りの色は既定値
   const dist = (a, b) => Math.hypot((a[0] - b[0]) * 0.6, a[1] - b[1], a[2] - b[2]);
+  const nearestDefault = (lab) => FACES.reduce((best, g) => (dist(lab, COLORS[g].lab) < dist(lab, COLORS[best].lab) ? g : best), 'U');
+  const ref = {}, centerKey = {};
+  for (const f of FACES) {
+    if (!photo.samples[f]) continue;
+    // 色名の重複を避けつつ最近傍を割り当てる
+    const lab = photo.samples[f][4];
+    const k = FACES.filter((g) => !Object.values(centerKey).includes(g)).reduce((b, g) => (dist(lab, COLORS[g].lab) < dist(lab, COLORS[b].lab) ? g : b), FACES.find((g) => !Object.values(centerKey).includes(g)));
+    centerKey[f] = k; ref[k] = lab;
+  }
+  for (const g of FACES) if (!ref[g]) ref[g] = COLORS[g].lab;
   for (const f of FACES) {
     const s = photo.samples[f]; if (!s) continue;
     const fi = FACES.indexOf(f);
     for (let k = 0; k < 9; k++) {
-      if (k === 4) { state[fi * 9 + 4] = f; continue; }
-      let bestF = f, bd = 1e9;
-      for (const g of FACES) { const d = dist(s[k], ref[g]); if (d < bd) { bd = d; bestF = g; } }
-      state[fi * 9 + k] = bestF;
+      if (k === 4) { state[fi * 9 + 4] = centerKey[f]; continue; }
+      let bestK = centerKey[f], bd = 1e9;
+      for (const g of FACES) { const d = dist(s[k], ref[g]); if (d < bd) { bd = d; bestK = g; } }
+      state[fi * 9 + k] = bestK;
     }
   }
 }

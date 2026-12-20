@@ -16,7 +16,7 @@
 <main>
   <section class="card">
     <h2>1. 盤面を入力</h2>
-    <p class="hint">下の色を選んでマスをタップして塗ります。中心の色は固定です（上=白・前=緑 の標準配色）。写真から読み取ることもできます。</p>
+    <p class="hint">下の色を選んでマスをタップして塗ります。中心のマスも変更できるので、標準以外の配色のキューブにも対応します（中心は6面で別々の色になり、同じ色を選ぶと入れ替わります）。写真から読み取ることもできます。</p>
     <div id="palette" class="palette" role="radiogroup" aria-label="色パレット"></div>
     <div class="tabs" role="tablist">
       <button id="tab3d" class="tabBtn on">3Dで入力</button><button id="tabNet" class="tabBtn">展開図で入力</button>
@@ -24,7 +24,7 @@
     <div id="input3d">
       <div id="inputCube" class="cube3d" aria-label="3D盤面入力"></div>
       <div class="row center"><button id="inView" class="btn ghost sm">表/裏を切り替え</button></div>
-      <p class="hint center">ドラッグで回転 ／ マスをタップで塗る（中心の色は固定）</p>
+      <p class="hint center">ドラッグで回転 ／ マスをタップで塗る（中心のマスも変更可）</p>
     </div>
     <div id="net" class="net" aria-label="展開図" hidden></div>
     <div class="row">
@@ -74,7 +74,7 @@
     <p class="hint">基本は3Dモデルの動きを真似するだけです。下の記号は補足です。</p>
     <p class="hint">記号は面を<b>時計回り</b>に90°回す操作です。<b>U</b>=上, <b>D</b>=下, <b>L</b>=左, <b>R</b>=右, <b>F</b>=手前, <b>B</b>=奥。
     <b>'</b>は反時計回り、<b>2</b>は180°。<br>
-    持ち方: 入力した展開図の「上(白中心)」を上に、「前(緑中心)」を自分側に向けて持ってください。</p>
+    持ち方: 入力した盤面の「上」の面を上に、「前」の面を自分側に向けて持ってください（色ではなく位置です。3D上の「上」「前」「右」の文字が目印です）。</p>
     <p class="hint">計算には Kociemba の2フェーズ法を使い、手数が減る解が見つかるたびに更新します。真の最短(最大20手)の証明まではしませんが、通常は18〜20手前後の最短級の解が得られます。</p>
   </section>
 </main>
@@ -87,7 +87,7 @@
       <button id="photoClose" class="btn ghost sm">閉じる</button>
     </div>
     <p class="hint">面を選び、その面を正面から撮影（または画像を選択）→ 枠をドラッグして面に合わせ、スライダーで大きさを調整 →「読み取る」。<br>
-      向きの目安: 上面は「奥(青)」が画像の上側、下面は「手前(緑)」が上側、側面は白い面を上にして撮影。</p>
+      向きの目安: 上面は「奥」側が画像の上、下面は「手前」側が画像の上、側面は「上」の面を上にして撮影。面の位置(上/下/前/後/左/右)は、持ち方を決めてその向きで統一してください。</p>
     <div id="faceTabs" class="faceTabs"></div>
     <div class="row">
       <label class="btn">撮影 / 画像を選択<input id="photoFile" type="file" accept="image/*" capture="environment" hidden></label>
