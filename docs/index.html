@@ -45,20 +45,26 @@
     <div id="result" hidden>
       <div class="resHead"><span id="resLen"></span><span id="resNote" class="note"></span></div>
       <div id="moves" class="moves"></div>
+      <div class="moveCard"><div id="bigMove" class="bigMove">–</div><div id="moveHelp" class="moveHelp"></div></div>
+      <div id="cube3d" class="cube3d" aria-label="3Dキューブ（ドラッグで回転）"></div>
+      <p class="hint center">キューブをドラッグすると見る角度を変えられます</p>
       <div class="player">
         <button id="btnFirst" class="btn ghost sm" aria-label="最初">⏮</button>
         <button id="btnPrev" class="btn ghost sm" aria-label="戻る">◀</button>
-        <span id="stepInfo" class="stepInfo"></span>
-        <button id="btnNext" class="btn sm" aria-label="進む">▶</button>
+        <button id="btnPlay" class="btn primary sm">▶ 自動再生</button>
+        <button id="btnNext" class="btn sm" aria-label="進む">▶|</button>
         <button id="btnLast" class="btn ghost sm" aria-label="最後">⏭</button>
       </div>
-      <div id="stepNet" class="net small"></div>
-      <p class="hint" id="moveHelp"></p>
+      <div class="row center"><span id="stepInfo" class="stepInfo"></span>
+        <label class="sel">速さ <select id="speed"><option value="900">ゆっくり</option><option value="500" selected>ふつう</option><option value="250">はやい</option></select></label>
+        <button id="btnView" class="btn ghost sm">視点リセット</button></div>
+      
     </div>
   </section>
 
   <section class="card">
     <h2>手順の読み方</h2>
+    <p class="hint">基本は3Dモデルの動きを真似するだけです。下の記号は補足です。</p>
     <p class="hint">記号は面を<b>時計回り</b>に90°回す操作です。<b>U</b>=上, <b>D</b>=下, <b>L</b>=左, <b>R</b>=右, <b>F</b>=手前, <b>B</b>=奥。
     <b>'</b>は反時計回り、<b>2</b>は180°。<br>
     持ち方: 入力した展開図の「上(白中心)」を上に、「前(緑中心)」を自分側に向けて持ってください。</p>
@@ -93,6 +99,7 @@
 <footer>Solver: <a href="https://github.com/ldez/cubejs" target="_blank" rel="noopener">cubejs</a> (MIT, Kociemba two-phase) ／ <a href="https://github.com/tomoki-ogawa/rubiks-cube-solver" target="_blank" rel="noopener">GitHub</a></footer>
 
 <script src="lib/cube.js"></script>
+<script src="cube3d.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -104,7 +104,7 @@ function solve() {
   $('btnSolve').disabled = true; $('btnStop').hidden = false;
   $('result').hidden = false;
   $('resLen').textContent = '計算中…'; $('resNote').textContent = '';
-  $('moves').innerHTML = ''; $('stepNet').innerHTML = '';
+  $('moves').innerHTML = '';
   const t0 = performance.now();
   const tick = setInterval(() => {
     if (!best) $('resNote').textContent = `${((performance.now() - t0) / 1000).toFixed(0)}秒…`;
@@ -134,11 +134,18 @@ function stopSolve() {
   else $('resLen').textContent = '中断しました';
 }
 
-// ---------- 解法表示・ステップ再生 ----------
-let moves = [], step = 0, stepStates = [];
-const MOVE_HELP = { U: '上面', D: '下面', L: '左面', R: '右面', F: '手前の面', B: '奥の面' };
+// ---------- 解法表示・3Dステップ再生 ----------
+let moves = [], step = 0, stepStates = [], cube3d = null, busy = false, playing = false, playToken = 0;
+const FACE_JP = { U: '上の面', D: '下の面', L: '左の面', R: '右の面', F: '手前の面', B: '奥の面' };
+const FACE_FROM = { U: '真上', D: '真下', L: '左側', R: '右側', F: '手前', B: '奥' };
+function describe(m) {
+  const t = m[1] === '2' ? '180°（半回転）' : m[1] === "'" ? '反時計回りに90°' : '時計回りに90°';
+  const cw = m[1] === "'" || m[1] === '2' ? '' : '';
+  return `${FACE_JP[m[0]]}を${FACE_FROM[m[0]]}から見て${t}回す${cw}`;
+}
 function showSolution(sol, note) {
   moves = sol ? sol.split(' ') : [];
+  stopPlay();
   step = 0;
   stepStates = [state.join('')];
   const c = Cube.fromString(state.join(''));
@@ -148,21 +155,53 @@ function showSolution(sol, note) {
   const box = $('moves'); box.innerHTML = '';
   moves.forEach((m, i) => {
     const b = document.createElement('button'); b.className = 'mv'; b.textContent = m;
-    b.onclick = () => { step = i + 1; renderStep(); };
+    b.onclick = () => jump(i + 1);
     box.appendChild(b);
   });
-  renderStep();
+  if (!cube3d) cube3d = new Cube3D($('cube3d'), Object.fromEntries(FACES.map((f) => [f, COLORS[f].css])));
+  cube3d.cancel(); busy = false;
+  cube3d.setFacelets(stepStates[0]);
+  updateInfo();
 }
-function renderStep() {
+function updateInfo() {
   [...$('moves').children].forEach((b, i) => { b.classList.toggle('done', i < step - 1); b.classList.toggle('cur', i === step - 1); });
-  renderNet($('stepNet'), stepStates[step].split(''));
-  $('stepInfo').textContent = `${step} / ${moves.length}`;
+  $('stepInfo').textContent = `${step} / ${moves.length} 手`;
   $('btnFirst').disabled = $('btnPrev').disabled = step === 0;
   $('btnNext').disabled = $('btnLast').disabled = step >= moves.length;
+  $('btnPlay').disabled = !moves.length;
   const m = step > 0 ? moves[step - 1] : null;
-  $('moveHelp').textContent = m ? `${m}: ${MOVE_HELP[m[0]]}を${m[1] === '2' ? '180°' : m[1] === "'" ? '反時計回りに90°' : '時計回りに90°'}回す` : (moves.length ? '▶ で1手ずつ確認できます' : '');
+  $('bigMove').textContent = m || (moves.length ? 'スタート' : '–');
+  $('moveHelp').textContent = m ? describe(m) : (moves.length ? '▶ で1手ずつ、または自動再生で確認できます' : '');
 }
-function clearResult() { if (worker) { worker.terminate(); worker = null; } $('btnStop').hidden = true; $('result').hidden = true; best = null; }
+const speed = () => +$('speed').value;
+const inv = (m) => (m[1] === "'" ? m[0] : m[1] === '2' ? m : m[0] + "'");
+async function go(dir) {            // 1手だけアニメーション付きで進める/戻す
+  if (busy) return false;
+  if (dir > 0 && step >= moves.length) return false;
+  if (dir < 0 && step <= 0) return false;
+  busy = true;
+  const m = dir > 0 ? moves[step] : inv(moves[step - 1]);
+  step += dir; updateInfo();
+  if (dir < 0) { $('bigMove').textContent = moves[step] ? moves[step] : 'スタート'; }
+  if (dir < 0) $('moveHelp').textContent = `${moves[step]}を元に戻す: ${describe(m)}`;
+  await cube3d.move(m, speed());
+  busy = false; return true;
+}
+function jump(k) {
+  stopPlay(); cube3d.cancel(); busy = false;
+  step = k; cube3d.setFacelets(stepStates[step]); updateInfo();
+}
+function stopPlay() { playing = false; playToken++; const b = $('btnPlay'); if (b) b.textContent = '▶ 自動再生'; }
+async function play() {
+  if (playing) { stopPlay(); return; }
+  if (step >= moves.length) jump(0);
+  playing = true; const tok = ++playToken; $('btnPlay').textContent = '⏸ 一時停止';
+  while (playing && tok === playToken && step < moves.length) {
+    await go(1); await new Promise((r) => setTimeout(r, 250));
+  }
+  if (tok === playToken) stopPlay();
+}
+function clearResult() { stopPlay(); if (cube3d) cube3d.cancel(); busy = false; if (worker) { worker.terminate(); worker = null; } $('btnStop').hidden = true; $('result').hidden = true; best = null; }
 
 // ---------- 写真入力 ----------
 const photo = { face: 'U', img: null, rot: 0, gx: 60, gy: 60, size: 240, samples: {} };
@@ -297,8 +336,10 @@ $('btnReset').onclick = () => { state = solvedState(); photo.samples = {}; updat
 $('btnScramble').onclick = () => { state = randomState(); update(); };
 $('btnSolve').onclick = solve;
 $('btnStop').onclick = stopSolve;
-$('btnFirst').onclick = () => { step = 0; renderStep(); };
-$('btnPrev').onclick = () => { step = Math.max(0, step - 1); renderStep(); };
-$('btnNext').onclick = () => { step = Math.min(moves.length, step + 1); renderStep(); };
-$('btnLast').onclick = () => { step = moves.length; renderStep(); };
+$('btnFirst').onclick = () => jump(0);
+$('btnPrev').onclick = () => { stopPlay(); go(-1); };
+$('btnNext').onclick = () => { stopPlay(); go(1); };
+$('btnLast').onclick = () => jump(moves.length);
+$('btnPlay').onclick = play;
+$('btnView').onclick = () => cube3d && cube3d.resetView();
 renderPalette(); initPhoto(); update();
