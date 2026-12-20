@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14161c">
+<title>ルービックキューブ ソルバー</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>ルービックキューブ ソルバー</h1>
+  <p class="sub">3×3 ／ 盤面を入力 → 少ない手数の解法を計算</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>1. 盤面を入力</h2>
+    <p class="hint">下の色を選んでマスをタップして塗ります。中心の色は固定です（上=白・前=緑 の標準配色）。写真から読み取ることもできます。</p>
+    <div id="palette" class="palette" role="radiogroup" aria-label="色パレット"></div>
+    <div id="net" class="net" aria-label="展開図"></div>
+    <div class="row">
+      <button id="btnPhoto" class="btn">📷 写真から入力</button>
+      <button id="btnScramble" class="btn ghost">ランダム盤面</button>
+      <button id="btnReset" class="btn ghost">リセット</button>
+    </div>
+    <div id="status" class="status" role="status"></div>
+  </section>
+
+  <section class="card">
+    <h2>2. 解く</h2>
+    <div class="row">
+      <label class="sel">探索時間
+        <select id="timeLimit">
+          <option value="5000">5秒</option>
+          <option value="15000">15秒</option>
+          <option value="30000" selected>30秒</option>
+          <option value="60000">60秒</option>
+          <option value="120000">2分</option>
+        </select>
+      </label>
+      <button id="btnSolve" class="btn primary">解法を計算</button>
+      <button id="btnStop" class="btn ghost" hidden>探索を止める</button>
+    </div>
+    <div id="result" hidden>
+      <div class="resHead"><span id="resLen"></span><span id="resNote" class="note"></span></div>
+      <div id="moves" class="moves"></div>
+      <div class="player">
+        <button id="btnFirst" class="btn ghost sm" aria-label="最初">⏮</button>
+        <button id="btnPrev" class="btn ghost sm" aria-label="戻る">◀</button>
+        <span id="stepInfo" class="stepInfo"></span>
+        <button id="btnNext" class="btn sm" aria-label="進む">▶</button>
+        <button id="btnLast" class="btn ghost sm" aria-label="最後">⏭</button>
+      </div>
+      <div id="stepNet" class="net small"></div>
+      <p class="hint" id="moveHelp"></p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>手順の読み方</h2>
+    <p class="hint">記号は面を<b>時計回り</b>に90°回す操作です。<b>U</b>=上, <b>D</b>=下, <b>L</b>=左, <b>R</b>=右, <b>F</b>=手前, <b>B</b>=奥。
+    <b>'</b>は反時計回り、<b>2</b>は180°。<br>
+    持ち方: 入力した展開図の「上(白中心)」を上に、「前(緑中心)」を自分側に向けて持ってください。</p>
+    <p class="hint">計算には Kociemba の2フェーズ法を使い、手数が減る解が見つかるたびに更新します。真の最短(最大20手)の証明まではしませんが、通常は18〜20手前後の最短級の解が得られます。</p>
+  </section>
+</main>
+
+<!-- 写真入力ダイアログ -->
+<div id="photoModal" class="modal" hidden>
+  <div class="modalBody">
+    <div class="modalHead">
+      <h3>写真から読み取り</h3>
+      <button id="photoClose" class="btn ghost sm">閉じる</button>
+    </div>
+    <p class="hint">面を選び、その面を正面から撮影（または画像を選択）→ 枠をドラッグして面に合わせ、スライダーで大きさを調整 →「読み取る」。<br>
+      向きの目安: 上面は「奥(青)」が画像の上側、下面は「手前(緑)」が上側、側面は白い面を上にして撮影。</p>
+    <div id="faceTabs" class="faceTabs"></div>
+    <div class="row">
+      <label class="btn">撮影 / 画像を選択<input id="photoFile" type="file" accept="image/*" capture="environment" hidden></label>
+      <button id="photoRotate" class="btn ghost sm">⟳ 90°回転</button>
+    </div>
+    <div class="canvasWrap"><canvas id="photoCanvas" width="360" height="360"></canvas></div>
+    <label class="sel full">枠の大きさ <input id="gridSize" type="range" min="60" max="360" value="240"></label>
+    <div class="row">
+      <button id="photoApply" class="btn primary">この面を読み取る</button>
+    </div>
+    <p id="photoMsg" class="status"></p>
+    <p class="hint">読み取り後、色が違うマスは展開図で直接タップして修正できます。6面すべて読み取ると、各面の中心の色を基準に色が再判定され精度が上がります。</p>
+  </div>
+</div>
+
+<footer>Solver: <a href="https://github.com/ldez/cubejs" target="_blank" rel="noopener">cubejs</a> (MIT, Kociemba two-phase) ／ <a href="https://github.com/tomoki-ogawa/rubiks-cube-solver" target="_blank" rel="noopener">GitHub</a></footer>
+
+<script src="lib/cube.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

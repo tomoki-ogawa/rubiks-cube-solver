@@ -1,0 +1,55 @@
+:root{--bg:#14161c;--card:#1d2029;--line:#303545;--fg:#e8eaf0;--mut:#9aa1b3;--acc:#4f8cff}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{padding:20px 16px 4px;max-width:640px;margin:auto}
+h1{font-size:1.35rem;margin:0}
+.sub{color:var(--mut);margin:2px 0 0;font-size:.9rem}
+main{max-width:640px;margin:auto;padding:8px 12px 24px;display:grid;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+h2{font-size:1.05rem;margin:0 0 6px}
+.hint{color:var(--mut);font-size:.85rem;margin:4px 0 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.btn{appearance:none;border:1px solid var(--line);background:#2a2f3d;color:var(--fg);padding:10px 14px;border-radius:10px;font:inherit;cursor:pointer;touch-action:manipulation}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.btn.ghost{background:transparent}
+.btn.sm{padding:6px 12px}
+.btn:disabled{opacity:.4}
+.sel{color:var(--mut);font-size:.9rem;display:flex;gap:6px;align-items:center}
+.sel.full{width:100%}.sel.full input{flex:1}
+select{background:#2a2f3d;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px}
+.palette{display:flex;gap:8px;justify-content:center;margin:8px 0 12px}
+.sw{width:44px;height:44px;border-radius:10px;border:3px solid transparent;cursor:pointer;padding:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.4)}
+.sw[aria-checked=true]{border-color:#fff;transform:scale(1.08)}
+.net{--s:min(8.2vw,34px);display:grid;grid-template-columns:repeat(4,calc(var(--s)*3 + 8px));grid-template-rows:repeat(3,calc(var(--s)*3 + 8px));gap:4px;justify-content:center}
+.net.small{--s:min(5.6vw,24px);margin-top:10px}
+.face{display:grid;grid-template-columns:repeat(3,var(--s));grid-template-rows:repeat(3,var(--s));gap:2px;padding:2px;background:#000;border-radius:6px}
+.st{width:var(--s);height:var(--s);border-radius:4px;border:0;padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+.st.center{cursor:default;outline:2px solid rgba(0,0,0,.55);outline-offset:-5px}
+.st.bad{outline:3px solid #ff3b5c;outline-offset:-3px}
+.net.small .st{cursor:default}
+.status{min-height:1.4em;font-size:.9rem;color:var(--mut)}
+.status.err{color:#ff7b8f}.status.ok{color:#6fdc8c}
+.resHead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+#resLen{font-size:1.3rem;font-weight:700}
+.note{color:var(--mut);font-size:.8rem}
+.moves{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.mv{min-width:44px;text-align:center;padding:8px 6px;border-radius:8px;background:#2a2f3d;border:1px solid var(--line);font:600 1.05rem ui-monospace,Menlo,monospace;cursor:pointer;color:var(--fg)}
+.mv.done{opacity:.4}
+.mv.cur{background:var(--acc);border-color:var(--acc);color:#fff}
+.player{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:6px}
+.stepInfo{min-width:90px;text-align:center;color:var(--mut)}
+footer{max-width:640px;margin:auto;padding:0 16px 24px;color:var(--mut);font-size:.75rem}
+footer a{color:var(--mut)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;justify-content:center;align-items:flex-start;overflow:auto;z-index:10;padding:10px}
+.modal[hidden]{display:none}
+.modalBody{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;max-width:420px;width:100%}
+.modalHead{display:flex;justify-content:space-between;align-items:center}
+h3{margin:0}
+.faceTabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{padding:6px 10px;border-radius:8px;border:2px solid var(--line);background:#2a2f3d;color:#111;font-weight:700;cursor:pointer;position:relative}
+.tab.sel{border-color:#fff}
+.tab.got::after{content:"✓";position:absolute;top:-8px;right:-4px;background:#2a9d4a;color:#fff;border-radius:50%;width:16px;height:16px;font-size:11px;line-height:16px;text-align:center}
+.canvasWrap{display:flex;justify-content:center;background:#000;border-radius:10px;overflow:hidden}
+canvas{max-width:100%;height:auto;touch-action:none}
